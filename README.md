@@ -19,7 +19,7 @@ The scaffold every new A-Novel backend service starts from, with an example `ite
 
 ## Using this template
 
-Fork this repository to start a service. The rest of this README is the standard service README, written for the placeholder `item` resource. Your fork keeps its shape. The [taxonomy](https://github.com/a-novel/.github/blob/master/docs/taxonomy.md#inside-a-service-layers-and-contracts) explains the layers every service shares.
+Fork this repository to start a service. The rest of this README is the standard service README, written for the placeholder `item` resource. Your fork keeps its shape. [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares.
 
 **1. Rename the service.** Set your service's name on the first line, then replace every `service-template` reference.
 
@@ -64,7 +64,7 @@ pnpm lint
 a-novel test -y
 ```
 
-Then delete this section and describe your service in the rest of this README. In [CONTRIBUTING.md](./CONTRIBUTING.md), replace the introduction and the local run, which describe the template.
+Then delete this section and describe your service in the rest of this README. In [CONTRIBUTING.md](./CONTRIBUTING.md), replace the introduction and the local run, and delete [What the template does differently](./CONTRIBUTING.md#what-the-template-does-differently). All three describe the template.
 
 ## What it does
 
