@@ -3,7 +3,7 @@
 The scaffold every new A-Novel backend service starts from, with an example `item` resource built through every layer.
 
 [![X (formerly Twitter) Follow](https://img.shields.io/twitter/follow/agorastoryverse)](https://twitter.com/agorastoryverse)
-[![Discord](https://img.shields.io/discord/1315240114691248138?logo=discord)](https://discord.gg/rp4Qr8cA)
+[![Fluxer](https://img.shields.io/badge/Fluxer-Agora-blue?logo=fluxer)](https://fluxer.gg/zrf7UIAg)
 
 <hr />
 
@@ -19,7 +19,7 @@ The scaffold every new A-Novel backend service starts from, with an example `ite
 
 ## Using this template
 
-Fork this repository to start a service. The rest of this README is the standard service README, written for the placeholder `item` resource. Your fork keeps its shape. [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares.
+Fork this repository to start a service. The rest of this README is the standard service README, written for the placeholder `item` resource: how to deploy, configure, call and run it locally. Your fork keeps its shape. [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares.
 
 **1. Rename the service.** Set your service's name on the first line, then replace every `service-template` reference.
 
@@ -64,16 +64,7 @@ pnpm lint
 a-novel test -y
 ```
 
-Then delete this section and describe your service in the rest of this README. In [CONTRIBUTING.md](./CONTRIBUTING.md), replace the introduction and the local run, and delete [What the template does differently](./CONTRIBUTING.md#what-the-template-does-differently). All three describe the template.
-
-## What it does
-
-The service stores `item` records, each a name with an optional description, behind create, read, list, update and delete operations. It exists to be replaced: every layer, both APIs and both client packages work end to end, so a fork starts from running code.
-
-The service ships two APIs:
-
-- A **private gRPC API** (`cmd/grpc`), for traffic between services on a private network. It admits only the callers its service tokens allow.
-- A **REST API** (`cmd/rest`), behind the same service tokens.
+Then delete this section, replace the line under the title with your service's purpose, and adapt the rest of this README to your service's deployment and clients. In [CONTRIBUTING.md](./CONTRIBUTING.md), replace the introduction with what your service owns, whom it serves and through which API, replace the local run, and delete [What the template does differently](./CONTRIBUTING.md#what-the-template-does-differently). All three describe the template.
 
 ## Deploying
 

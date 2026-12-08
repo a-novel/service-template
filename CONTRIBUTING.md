@@ -1,8 +1,10 @@
 # Contributing to service-template
 
-This document covers what is specific to the template. [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares, and the [developer guide](https://a-novel-kit.github.io/stack/) covers platform setup and daily commands.
+The template is the fork target of every new A-Novel backend service. It stores `item` records, each a name with an optional description, behind create, read, list, update and delete operations. The `item` resource has no feature of its own and exists to be replaced. Every layer, both APIs and both client packages work end to end, so a fork starts from running code.
 
-The template is a fork target: an `item` resource implements the common service contracts end to end, with no feature of its own. The [README](./README.md#using-this-template) covers how to fork it. The template tracks the services' conventions, so a change that sets or changes a convention in a service ships with the matching template change, in a pull request opened alongside it.
+The template serves a **private gRPC API** (`cmd/grpc`), for traffic between services on a private network, and a **REST API** (`cmd/rest`). Both admit only the callers their service tokens allow.
+
+This document covers what is specific to the template. The [README](./README.md) covers forking, deploying and calling it. The [developer guide](https://a-novel-kit.github.io/stack/) covers platform setup and daily commands, and [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares. The template tracks the services' conventions, so a change that sets or changes a convention in a service ships with the matching template change, in a pull request opened alongside it.
 
 ---
 
