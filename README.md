@@ -64,7 +64,7 @@ pnpm lint
 a-novel test -y
 ```
 
-Then delete this section, replace the line under the title with your service's purpose, and adapt the rest of this README to your service's deployment and clients. In [CONTRIBUTING.md](./CONTRIBUTING.md), replace the introduction with what your service owns, whom it serves and through which API, replace the local run, and delete [What the template does differently](./CONTRIBUTING.md#what-the-template-does-differently). All three describe the template.
+Then delete this section, replace the line under the title with your service's purpose, and adapt the rest of this README to your service's deployment and clients. In [CONTRIBUTING.md](./CONTRIBUTING.md), open with what your service owns, whom it serves and through which API. Delete [What the template does differently](./CONTRIBUTING.md#what-the-template-does-differently), and rewrite every other section that describes the template or its `item` resource.
 
 ## Deploying
 
