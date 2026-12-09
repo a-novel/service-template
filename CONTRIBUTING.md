@@ -1,8 +1,30 @@
 # Contributing to service-template
 
-This document covers what is specific to the template. The [taxonomy](https://github.com/a-novel/.github/blob/master/docs/taxonomy.md#inside-a-service-layers-and-contracts) explains the layers every service shares. Platform setup and daily commands are in the [developer guide](https://a-novel-kit.github.io/stack/).
+The template is the fork target of every new A-Novel backend service. It stores `item` records, each a name with an optional description, behind create, read, list, update and delete operations. The `item` resource has no feature of its own and exists to be replaced. Every layer, both APIs and both client packages work end to end, so a fork starts from running code.
 
-The template is a fork target: an `item` resource implements the common service contracts end to end, with no feature of its own. The [README](./README.md#using-this-template) covers how to fork it.
+The template serves a **private gRPC API** (`cmd/grpc`), for traffic between services on a private network, and a **REST API** (`cmd/rest`). Both admit only the callers their service tokens allow.
+
+This document covers what is specific to the template. The [README](./README.md) covers forking, deploying and calling it. The [developer guide](https://a-novel-kit.github.io/stack/) covers platform setup and daily commands, and [Services](https://a-novel-kit.github.io/stack/architecture/services) explains the layers every service shares. The template tracks the services' conventions, so a change that sets or changes a convention in a service ships with the matching template change, in a pull request opened alongside it.
+
+---
+
+## Shared practices
+
+The template follows the practices every A-Novel service shares. Read the page for the part you change:
+
+| You change                         | Read                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Go code in any layer               | [Go services](https://a-novel-kit.github.io/stack/practices/go-services)     |
+| Go tests                           | [Go testing](https://a-novel-kit.github.io/stack/practices/go-testing)       |
+| A DAO query                        | [SQL](https://a-novel-kit.github.io/stack/practices/sql)                     |
+| A migration                        | [Migrations](https://a-novel-kit.github.io/stack/practices/migrations)       |
+| `openapi.yaml`                     | [REST API](https://a-novel-kit.github.io/stack/practices/rest-api)           |
+| A `.proto` file                    | [Protobuf](https://a-novel-kit.github.io/stack/practices/proto)              |
+| `pkg/js`                           | [JavaScript client](https://a-novel-kit.github.io/stack/practices/js-client) |
+| A Dockerfile or the database image | [Containers](https://a-novel-kit.github.io/stack/practices/containers)       |
+| A compose file in `builds/`        | [Compose](https://a-novel-kit.github.io/stack/practices/compose)             |
+
+A change reaches `master` through a [pull request](https://a-novel-kit.github.io/stack/process/pull-requests).
 
 ---
 
@@ -39,32 +61,24 @@ podman compose -p service-template -f builds/podman-compose.yaml --profile rest 
 
 ---
 
-## Transactions
+## What the template does differently
 
-Writes that must land together run in a `transaction.Transactor`. The service that needs one takes it as a constructor dependency, and `cmd` injects it. The transactor names no database, so business code says "these writes are one unit" without knowing what stores them:
+The template deploys nothing, so no database has applied its migrations. Change its schema by editing the initial migration in place. A second migration that only patches the first would reach every fork and serve no purpose there. The template changes its API contract in place too.
 
-```go
-// internal/core
-type SomeService struct {
-	dao        SomeServiceDao
-	transactor transaction.Transactor
-}
+CI follows suit. When `github.event.repository.is_template` is true, `main.yaml` skips the append-only check of the migrations and their schema snapshots, and buf's breaking check, so an in-place edit needs no override label. A fork is no template repository, so both checks run there.
 
-err := service.transactor.WithinTx(ctx, func(ctx context.Context) error {
-	// every data-access call made with this ctx is part of one transaction
-})
+After a schema edit, regenerate the schema snapshots. `pnpm generate` reruns the migration roundtrip test with `GOLIB_UPDATE_SNAPSHOTS=1`, which records them against a live database. Start the stack as [Running it locally](#running-it-locally) shows, then run it with that database's credentials:
 
-// cmd
-service := core.NewSomeService(daoSomething, postgres.NewTransactor(nil))
+```bash
+POSTGRES_HOST=localhost POSTGRES_USER=postgres POSTGRES_PASSWORD=postgres \
+  POSTGRES_DATABASE=postgres POSTGRES_TLS_ENABLED=false pnpm generate
 ```
 
-Each `item` operation writes once, so none of them takes a transactor.
+---
 
-**Pass the callback's `ctx` down, never the outer one.** A data-access object resolves its database handle from the context, and the transaction lives on the context the callback receives. An inner call given the outer context runs on the connection pool and commits on its own, while the block still reports success.
+## Transactions
 
-The golib [`transaction` package](https://pkg.go.dev/github.com/a-novel-kit/golib/transaction) holds two more rules. Call no external service inside `WithinTx`. A nested `WithinTx` joins the transaction in progress, so a rollback anywhere discards the whole unit of work. `postgres.InTx(ctx)` reports whether a transaction is open, so a data-access object that makes an outbound call can refuse to run inside one.
-
-Unit-test a service that takes a transactor with `transactiontest.NewTransactor`, which runs the callback inline. `NewFailingTransactor` covers the path where the transaction never opens: asserting that no dependency is reached proves the writes sit inside the transaction. A test that needs a real rollback needs a real database. Use `postgrestest.RunDBTest` for it, since the passthrough transaction of `postgrestest.RunTransactionalTest` cannot tell a working transactor from a broken one.
+Each `item` operation writes once, so none of them takes a `transaction.Transactor`. A fork whose operation writes several rows runs them in one transaction, as [Go services](https://a-novel-kit.github.io/stack/practices/go-services) describes.
 
 ---
 
